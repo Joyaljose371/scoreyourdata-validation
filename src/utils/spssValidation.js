@@ -1,6 +1,6 @@
 // src/utils/spssValidation.js
 // Live reproducible validation suite comparing Score Your Data's browser engine
-// against IBM SPSS Statistics Algorithms (v27-v29) and exact analytical reference values.
+// against closed-form analytical equations and published statistical reference formulas.
 
 import {
   mean,
@@ -24,20 +24,20 @@ import {
 } from "./stats.js";
 import { scoreScaleDataset } from "./scoring.js";
 
-export const VALIDATION_STANDARD = "IBM SPSS Statistics Algorithms (v27–v29) & Exact Analytical CDFs";
-export const VALIDATION_CERTIFICATE_CODE = "SYD-SPSS-VAL-2026.1";
+export const VALIDATION_STANDARD = "Closed-Form Analytical Equations & Published Statistical Reference Formulas";
+export const VALIDATION_CERTIFICATE_CODE = "SYD-STAT-VAL-2026.1";
 
 /**
- * Executes all SPSS benchmark comparisons using the live browser/Node statistical functions.
+ * Executes all statistical benchmark comparisons using the live browser/Node functions.
  * Every displayed value is computed dynamically at runtime rather than hardcoded.
  */
-export function runSpssValidationSuite() {
+export function runStatisticalValidationSuite() {
   const checks = [];
   const pushCheck = ({
     id,
     category,
     testName,
-    spssProcedure,
+    referenceMethod,
     inputSummary,
     metric,
     actual,
@@ -51,7 +51,7 @@ export function runSpssValidationSuite() {
       id,
       category,
       testName,
-      spssProcedure,
+      referenceMethod,
       inputSummary,
       metric,
       actual,
@@ -63,7 +63,7 @@ export function runSpssValidationSuite() {
     });
   };
 
-  // 1. Subscale Reverse Coding + Composite Mean/Sum (COMPUTE / SUM / MEAN)
+  // 1. Subscale Reverse Coding + Composite Mean/Sum
   const scoringRows = [
     { ID: "P1", Q1: "Strongly Agree", Q2_rev: "Strongly Disagree", Q3: "Agree" },
     { ID: "P2", Q1: "Disagree", Q2_rev: "Strongly Agree", Q3: "" },
@@ -96,7 +96,7 @@ export function runSpssValidationSuite() {
     id: "scoring-sum",
     category: "Scale Scoring",
     testName: "Reverse Coding & Sum Composite",
-    spssProcedure: "RECODE + SUM()",
+    referenceMethod: "(min + max) − x, non-missing sum",
     inputSummary: "Likert 1–5 [5, 1(rev→5), 4]",
     metric: "Composite Sum",
     actual: scored[0].Scale_Sum,
@@ -108,7 +108,7 @@ export function runSpssValidationSuite() {
     id: "scoring-mean",
     category: "Scale Scoring",
     testName: "Reverse Coding & Mean Composite",
-    spssProcedure: "RECODE + MEAN()",
+    referenceMethod: "(min + max) − x, non-missing mean",
     inputSummary: "Likert 1–5 [5, 1(rev→5), 4]",
     metric: "Composite Mean (3 d.p.)",
     actual: scored[0].Scale_Mean,
@@ -117,13 +117,13 @@ export function runSpssValidationSuite() {
     note: "Rounded cleanly to 3 decimals for export consistency.",
   });
 
-  // 2. Descriptives (DESCRIPTIVES)
+  // 2. Descriptives
   const descSample = [2, 4, 4, 4, 5, 5, 7, 9];
   pushCheck({
     id: "desc-mean",
     category: "Descriptives",
     testName: "Sample Mean & SD",
-    spssProcedure: "DESCRIPTIVES (N − 1)",
+    referenceMethod: "Unbiased sample variance (n − 1)",
     inputSummary: "[2, 4, 4, 4, 5, 5, 7, 9]",
     metric: "Mean / SD",
     actual: sd(descSample),
@@ -132,7 +132,7 @@ export function runSpssValidationSuite() {
     note: `Mean = ${mean(descSample)}, Variance = ${sampVar(descSample).toFixed(4)}`,
   });
 
-  // 3. Cronbach's Alpha (RELIABILITY /MODEL=ALPHA)
+  // 3. Cronbach's Alpha
   const alphaRes = cronbachAlpha([
     [1, 1, 2],
     [2, 2, 2],
@@ -144,7 +144,7 @@ export function runSpssValidationSuite() {
     id: "cronbach-alpha",
     category: "Reliability",
     testName: "Cronbach's Alpha (Unstandardized)",
-    spssProcedure: "RELIABILITY /MODEL=ALPHA",
+    referenceMethod: "Listwise covariance α = [k/(k−1)](1 − Σs²/s_T²)",
     inputSummary: "5 complete rows × 3 items",
     metric: "Cronbach's α",
     actual: alphaRes.alpha,
@@ -153,7 +153,7 @@ export function runSpssValidationSuite() {
     note: "Listwise complete-case sample covariance formula.",
   });
 
-  // 4. Independent-Samples t-Test + Levene + Welch (T-TEST GROUPS)
+  // 4. Independent-Samples t-Test + Levene + Welch
   const g1 = [23, 25, 28, 30, 22, 27];
   const g2 = [18, 20, 17, 22, 19, 21];
   const indT = tTestIndependent(g1, g2);
@@ -161,7 +161,7 @@ export function runSpssValidationSuite() {
     id: "indep-t-pooled",
     category: "Parametric",
     testName: "Independent t-Test (Equal Var.)",
-    spssProcedure: "T-TEST (Student pooled)",
+    referenceMethod: "Pooled-variance Student t & Cohen's d",
     inputSummary: "n₁=6, n₂=6 (df=10)",
     metric: "t / Cohen's d",
     actual: indT.t,
@@ -177,7 +177,7 @@ export function runSpssValidationSuite() {
     id: "indep-t-levene",
     category: "Parametric",
     testName: "Levene's Test for Equality of Var.",
-    spssProcedure: "T-TEST (Levene's F, mean)",
+    referenceMethod: "Mean-centered absolute deviation F(1, df)",
     inputSummary: "[1..5] vs [10..50] (100:1 var)",
     metric: "Levene's F(1, 8)",
     actual: indUneq.leveneF,
@@ -189,7 +189,7 @@ export function runSpssValidationSuite() {
     id: "indep-t-welch",
     category: "Parametric",
     testName: "Welch's t-Test (Unequal Var.)",
-    spssProcedure: "T-TEST (Equal var. not assumed)",
+    referenceMethod: "Welch–Satterthwaite unequal-variance df",
     inputSummary: "[1..5] vs [10..50]",
     metric: "Welch's t (df = 4.08)",
     actual: indUneq.welchT,
@@ -198,13 +198,13 @@ export function runSpssValidationSuite() {
     note: `Welch df = ${indUneq.welchDf.toFixed(4)}, p = ${indUneq.welchP.toFixed(6)}`,
   });
 
-  // 5. Paired-Samples t-Test (T-TEST PAIRS)
+  // 5. Paired-Samples t-Test
   const pairedT = tTestPaired([23, 24, 22, 25, 26], [20, 20, 20, 20, 20]);
   pushCheck({
     id: "paired-t",
     category: "Parametric",
     testName: "Paired-Samples t-Test",
-    spssProcedure: "T-TEST PAIRS (df=4)",
+    referenceMethod: "Repeated-measures difference t (df = n − 1)",
     inputSummary: "5 paired diffs [3, 4, 2, 5, 6]",
     metric: "t-statistic",
     actual: pairedT.t,
@@ -213,7 +213,7 @@ export function runSpssValidationSuite() {
     note: `p = ${pairedT.p.toFixed(6)}, Mean diff = ${pairedT.meanDiff.toFixed(3)}`,
   });
 
-  // 6. One-Way ANOVA (ONEWAY)
+  // 6. One-Way ANOVA
   const anova = oneWayAnova([
     [2, 4, 6],
     [5, 7, 9],
@@ -223,7 +223,7 @@ export function runSpssValidationSuite() {
     id: "oneway-anova-f",
     category: "Parametric",
     testName: "One-Way ANOVA (Omnibus F & η²)",
-    spssProcedure: "ONEWAY (df=2, 6)",
+    referenceMethod: "Between/within SS partitioning F(dfB, dfW)",
     inputSummary: "3 groups (n=3 each)",
     metric: "F-ratio",
     actual: anova.f,
@@ -232,7 +232,7 @@ export function runSpssValidationSuite() {
     note: `p = ${anova.p.toFixed(6)}, η² = ${anova.eta2.toFixed(6)}`,
   });
 
-  // 7. Pearson r & OLS Linear Regression (CORRELATIONS & REGRESSION)
+  // 7. Pearson r & OLS Linear Regression
   const regX = [1, 2, 3, 4, 5];
   const regY = [2, 4, 5, 4, 5];
   const pr = pearson(regX, regY);
@@ -241,7 +241,7 @@ export function runSpssValidationSuite() {
     id: "pearson-r",
     category: "Correlation & OLS",
     testName: "Pearson Product-Moment (r)",
-    spssProcedure: "CORRELATIONS (2-tailed)",
+    referenceMethod: "Covariance correlation & t(n − 2) significance",
     inputSummary: "X=[1..5], Y=[2,4,5,4,5]",
     metric: "Pearson r",
     actual: pr.r,
@@ -253,7 +253,7 @@ export function runSpssValidationSuite() {
     id: "ols-regression",
     category: "Correlation & OLS",
     testName: "Simple Linear Regression (OLS)",
-    spssProcedure: "REGRESSION /METHOD=ENTER",
+    referenceMethod: "Ordinary Least Squares bivariate model",
     inputSummary: "Y = 2.20 + 0.60·X",
     metric: "R² / F(1, 3)",
     actual: lr.r2,
@@ -262,7 +262,7 @@ export function runSpssValidationSuite() {
     note: `b₁ = ${lr.b1}, b₀ = ${lr.b0}, F = ${lr.F}`,
   });
 
-  // 8. Chi-Square Independence (CROSSTABS /STATISTICS=CHISQ PHI)
+  // 8. Chi-Square Independence
   const chiRows = [
     ...Array.from({ length: 15 }, () => ({ Group: "A", Pass: "Yes" })),
     ...Array.from({ length: 5 }, () => ({ Group: "A", Pass: "No" })),
@@ -274,7 +274,7 @@ export function runSpssValidationSuite() {
     id: "chi-square",
     category: "Categorical",
     testName: "Pearson Chi-Square & Cramér's V",
-    spssProcedure: "CROSSTABS /CHISQ PHI",
+    referenceMethod: "Pearson χ² = Σ(O−E)²/E & Cramér's V",
     inputSummary: "2×2 table [[15, 5], [5, 15]]",
     metric: "χ²(1)",
     actual: chi.chi2,
@@ -283,13 +283,13 @@ export function runSpssValidationSuite() {
     note: `p = ${chi.p.toFixed(6)}, Cramér's V = ${chi.v.toFixed(3)}`,
   });
 
-  // 9. Spearman Rank Correlation (NONPAR CORR /SPEARMAN)
+  // 9. Spearman Rank Correlation
   const sp = spearman([1, 2, 2, 4, 5], [2, 3, 3, 3, 5]);
   pushCheck({
     id: "spearman-rho",
     category: "Non-Parametric",
     testName: "Spearman Rank Correlation (ρ, tied)",
-    spssProcedure: "NONPAR CORR /SPEARMAN",
+    referenceMethod: "Midrank Pearson ρ with t(n − 2) p-value",
     inputSummary: "5 pairs with tied ranks",
     metric: "Spearman ρ",
     actual: sp.r,
@@ -298,39 +298,39 @@ export function runSpssValidationSuite() {
     note: `p = ${sp.p.toFixed(6)}`,
   });
 
-  // 10. Mann-Whitney U (NPAR TESTS /M-W — tie-adjusted σ_U, exact SPSS Z)
+  // 10. Mann-Whitney U
   const mwTied = mannWhitneyU([1, 2, 2, 3], [2, 3, 4, 4]);
-  const spssSigmaU = Math.sqrt((16 / 56) * ((512 - 8 - 36) / 12));
+  const mwSigmaTied = Math.sqrt((16 / 56) * ((512 - 8 - 36) / 12));
   pushCheck({
     id: "mann-whitney-tied",
     category: "Non-Parametric",
     testName: "Mann-Whitney U (Tie-Adjusted Z)",
-    spssProcedure: "NPAR TESTS /M-W",
+    referenceMethod: "Exact rank-sum U & Σ(t³−t) tie-adjusted σ_U",
     inputSummary: "[1,2,2,3] vs [2,3,4,4]",
     metric: "|Z| (U = 2.5)",
     actual: mwTied.z,
-    expected: Math.abs(2.5 - 8) / spssSigmaU,
+    expected: Math.abs(2.5 - 8) / mwSigmaTied,
     tolerance: 1e-10,
     note: `p = ${mwTied.p.toFixed(6)} (includes Σ(t³−t) tie variance adjustment)`,
   });
 
-  // 11. Wilcoxon Signed-Rank (NPAR TESTS /WILCOXON — tie-adjusted σ_W, exact SPSS Z)
+  // 11. Wilcoxon Signed-Rank
   const wxTied = wilcoxonSignedRank([12, 14, 14, 18, 10], [10, 10, 10, 10, 10]);
-  const spssSigmaW = Math.sqrt((4 * 5 * 9 - 0.5 * 6) / 24);
+  const wxSigmaTied = Math.sqrt((4 * 5 * 9 - 0.5 * 6) / 24);
   pushCheck({
     id: "wilcoxon-tied",
     category: "Non-Parametric",
     testName: "Wilcoxon Signed-Rank (Tie-Adjusted Z)",
-    spssProcedure: "NPAR TESTS /WILCOXON",
+    referenceMethod: "Zero-excluded |diff| rank & tie-adjusted σ_W",
     inputSummary: "diffs [2, 4, 4, 8, 0]",
     metric: "|Z| (W = 0)",
     actual: wxTied.z,
-    expected: 5 / spssSigmaW,
+    expected: 5 / wxSigmaTied,
     tolerance: 1e-10,
     note: `p = ${wxTied.p.toFixed(6)} (zero diffs excluded, tie correction applied)`,
   });
 
-  // 12. Kruskal-Wallis H (NPAR TESTS /K-W — tie-corrected H)
+  // 12. Kruskal-Wallis H
   const kwTied = kruskalWallis([
     [1, 1, 2],
     [2, 3, 3],
@@ -342,7 +342,7 @@ export function runSpssValidationSuite() {
     id: "kruskal-wallis-tied",
     category: "Non-Parametric",
     testName: "Kruskal-Wallis H (Tie-Corrected)",
-    spssProcedure: "NPAR TESTS /K-W",
+    referenceMethod: "Tie-corrected Kruskal–Wallis H / [1−Σ(t³−t)/(N³−N)]",
     inputSummary: "3 tied Likert groups (N=9)",
     metric: "Chi-Square H(2)",
     actual: kwTied.H,
@@ -356,7 +356,7 @@ export function runSpssValidationSuite() {
     id: "cdf-t-crit",
     category: "CDF Precision",
     testName: "Student t, F, χ² & Normal CDFs",
-    spssProcedure: "SIG / IDF Critical α = .05",
+    referenceMethod: "Incomplete Beta, Gamma & Normal CDF (α = .05)",
     inputSummary: "t(.025, 10) = 2.22813885",
     metric: "Two-tailed p-value",
     actual: tPValue(2.22813885, 10),
@@ -382,3 +382,5 @@ export function runSpssValidationSuite() {
     checks,
   };
 }
+
+export const runSpssValidationSuite = runStatisticalValidationSuite;

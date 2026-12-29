@@ -73,7 +73,7 @@ export function tTestIndependent(a, b) {
   const t = (m1 - m2) / se, df = n1 + n2 - 2;
   const d = (m1 - m2) / Math.sqrt(pooled);
 
-  // Welch-Satterthwaite ("Equal variances not assumed" in SPSS)
+  // Welch-Satterthwaite unequal-variances t-test
   const wVarSum = v1 / n1 + v2 / n2;
   const welchSe = Math.sqrt(wVarSum);
   const welchT = welchSe > 0 ? (m1 - m2) / welchSe : Number.NaN;
@@ -81,7 +81,7 @@ export function tTestIndependent(a, b) {
   const welchDf = welchDenom > 0 ? (wVarSum * wVarSum) / welchDenom : df;
   const welchP = Number.isFinite(welchT) ? tPValue(welchT, welchDf) : Number.NaN;
 
-  // Levene's test for equality of variances (mean-centered, SPSS default)
+  // Levene's test for equality of variances (mean-centered)
   const devA = a.map((v) => Math.abs(v - m1));
   const devB = b.map((v) => Math.abs(v - m2));
   const devAll = [...devA, ...devB];

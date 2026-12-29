@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Score Your Data — Open Statistical Engine & IBM SPSS Validation Suite"
+title: "Score Your Data — Open Statistical Engine & Analytical Validation Suite"
 message: "If you cite the Score Your Data statistical algorithms or validation suite, please use the metadata below."
 type: software
 authors:
@@ -23,13 +23,13 @@ identifiers:
 abstract: >-
   Open-source psychometric questionnaire scoring helpers, Cronbach's alpha
   reliability, parametric and non-parametric statistical test implementations
-  aligned to publicly documented IBM SPSS Statistics algorithms, and an automated
-  benchmark validation suite with zero runtime dependencies.
+  verified against closed-form analytical equations and published reference
+  formulas, and an automated benchmark validation suite with zero dependencies.
 keywords:
   - psychometrics
   - Likert scale scoring
   - reverse scoring
   - Cronbach alpha
   - behavioral statistics
-  - SPSS validation
+  - analytical validation
   - statistical software verification

@@ -1,4 +1,4 @@
-# Score Your Data — Open Statistical Engine & SPSS Validation Suite
+# Score Your Data — Open Statistical Engine & Validation Suite
 
 [![DOI](https://zenodo.org/badge/github/1516450299.svg)](https://doi.org/10.5281/zenodo.25750431)
 
@@ -19,10 +19,10 @@ Requires **Node.js 18+** (no `npm install` needed):
 npm test
 ```
 
-To print the full JSON scorecard comparing live outputs against publicly documented IBM SPSS Statistics algorithms:
+To print the full JSON scorecard comparing live outputs against closed-form analytical equations and published reference formulas:
 
 ```bash
-npm run validate:spss
+npm run validate:benchmarks
 ```
 
 ---
@@ -32,8 +32,8 @@ npm run validate:spss
 | File | Purpose |
 | --- | --- |
 | `src/utils/scoring.js` | Likert text-to-number mapping, `(min + max) - value` reverse scoring, Sum/Mean aggregation, missing-data flagging |
-| `src/utils/stats.js` | Sample descriptives, listwise Cronbach's $\alpha$, Student & Welch $t$-tests, Levene's $F$, Paired $t$-test, One-way ANOVA ($\eta^2$), Pearson $r$, OLS linear regression, Chi-Square ($\chi^2$ & Cramér's $V$), Spearman $\rho$, and SPSS tie-adjusted Mann-Whitney $U$, Wilcoxon Signed-Rank, and Kruskal-Wallis $H$, plus incomplete Beta/Gamma/`erf` CDF functions |
-| `src/utils/spssValidation.js` | 16 cross-validation benchmarks comparing live JavaScript outputs against publicly documented IBM SPSS Statistics algorithms (`SYD-SPSS-VAL-2026.1`) |
+| `src/utils/stats.js` | Sample descriptives, listwise Cronbach's $\alpha$, Student & Welch $t$-tests, Levene's $F$, Paired $t$-test, One-way ANOVA ($\eta^2$), Pearson $r$, OLS linear regression, Chi-Square ($\chi^2$ & Cramér's $V$), Spearman $\rho$, and tie-adjusted Mann-Whitney $U$, Wilcoxon Signed-Rank, and Kruskal-Wallis $H$, plus incomplete Beta/Gamma/`erf` CDF functions |
+| `src/utils/spssValidation.js` | 16 benchmark comparisons verifying live JavaScript outputs against closed-form equations and published statistical reference values (`SYD-STAT-VAL-2026.1`) |
 | `src/utils/scalePresets.js` | Standardized open-access scale blueprints (item maps and reverse-coded items) |
 | `src/utils/interpretation.js` | Contextual effect-size classification and assumption warnings (Levene variance inequality, small samples, sparse $\chi^2$ expected counts) |
 | `src/utils/sampleData.js` | Built-in anonymized sample survey dataset for testing |

@@ -28,7 +28,7 @@ import { scoreScaleDataset } from "../src/utils/scoring.js";
 import { SCALE_PRESETS, guessDefaultStartColumnIndex, buildScalesFromPreset } from "../src/utils/scalePresets.js";
 import { buildStatisticalGuidance } from "../src/utils/interpretation.js";
 import { getSampleDataset } from "../src/utils/sampleData.js";
-import { runSpssValidationSuite } from "../src/utils/spssValidation.js";
+import { runStatisticalValidationSuite } from "../src/utils/spssValidation.js";
 
 function assertClose(actual, expected, tolerance = 1e-4, message = "") {
   assert.ok(
@@ -232,12 +232,12 @@ test("Chi-square test of independence matches exact 2x2 contingency values", () 
   assertClose(res.p, 0.001565, 1e-5);
 });
 
-test("Non-parametric rank tests match IBM SPSS standards (tie adjustments & z-scores)", () => {
+test("Non-parametric rank tests match published tie-adjusted asymptotic formulas", () => {
   // Tie average ranking
   assert.deepEqual(rankArray([10, 20, 20, 30]), [1, 2.5, 2.5, 4]);
 
   // Mann-Whitney U: distinct samples [1, 2, 3] vs [4, 5, 6] => U=0, meanU=4.5, sigmaU=sqrt(9*7/12)=sqrt(5.25)
-  // IBM SPSS asymptotic Z = |U - meanU| / sigmaU (without 0.5 continuity correction)
+  // Asymptotic Z = |U - meanU| / sigmaU
   const mw = mannWhitneyU([1, 2, 3], [4, 5, 6]);
   assert.equal(mw.U, 0);
   assertClose(mw.z, 4.5 / Math.sqrt(5.25), 1e-10);
@@ -249,7 +249,7 @@ test("Non-parametric rank tests match IBM SPSS standards (tie adjustments & z-sc
   assert.equal(mwMid.z, 0);
   assertClose(mwMid.p, 1.0, 1e-6);
 
-  // Wilcoxon signed-rank: ignores zero differences, applies IBM SPSS tie-variance formula
+  // Wilcoxon signed-rank: ignores zero differences, applies tie-variance adjustment
   // Diffs: [3, 4, 2, 5, 0] -> non-zero n=4, all positive -> W=0, meanW=5, sigmaW=sqrt(4*5*9/24)=sqrt(7.5)
   const wx = wilcoxonSignedRank([13, 14, 12, 15, 10], [10, 10, 10, 10, 10]);
   assert.equal(wx.W, 0);
@@ -375,8 +375,8 @@ test("Contextual statistical guidance detects variance ratios, sparse chi-square
   assert.ok(corrGuidance.cautions.some((c) => c.includes("cause-and-effect")));
 });
 
-test("SPSS benchmark validation suite passes 100% of cross-software comparisons", () => {
-  const report = runSpssValidationSuite();
+test("Statistical benchmark validation suite passes 100% of analytical comparisons", () => {
+  const report = runStatisticalValidationSuite();
   assert.ok(report.summary.total >= 15);
   assert.equal(report.summary.failed, 0);
   assert.equal(report.summary.passed, report.summary.total);
