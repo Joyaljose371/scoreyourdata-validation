@@ -8,10 +8,18 @@ authors:
     orcid: "https://orcid.org/0009-0006-2179-178X"
     website: "https://www.linkedin.com/in/joyal-josepsy"
 version: "1.0.0"
+doi: "10.5281/zenodo.25750432"
 date-released: "2026-12-29"
 license: "MIT"
 url: "https://scoreyourdata.com"
 repository-code: "https://github.com/Joyaljose371/scoreyourdata-validation"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25750432"
+    description: "Version 1.0.0 Zenodo archive DOI"
+  - type: doi
+    value: "10.5281/zenodo.25750431"
+    description: "Concept DOI representing all versions"
 abstract: >-
   Open-source psychometric questionnaire scoring helpers, Cronbach's alpha
   reliability, parametric and non-parametric statistical test implementations

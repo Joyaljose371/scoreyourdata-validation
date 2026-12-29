@@ -1,6 +1,11 @@
 # Score Your Data — Open Statistical Engine & SPSS Validation Suite
 
+[![DOI](https://zenodo.org/badge/github/1516450299.svg)](https://doi.org/10.5281/zenodo.25750431)
+
 Public computational core and automated verification suite for **[Score Your Data](https://scoreyourdata.com)** ([Academic Review & Live Certificate](https://scoreyourdata.com/methodology?review=1)).
+
+- **Version `1.0.0` DOI:** [https://doi.org/10.5281/zenodo.25750432](https://doi.org/10.5281/zenodo.25750432)
+- **Concept (Latest Version) DOI:** [https://doi.org/10.5281/zenodo.25750431](https://doi.org/10.5281/zenodo.25750431)
 
 This repository contains **only** the mathematical, psychometric, and validation modules—zero authentication, billing, or commercial web infrastructure—so researchers, instructors, and peer reviewers can independently audit and execute every statistical calculation locally.
 
@@ -36,7 +41,13 @@ npm run validate:spss
 
 ---
 
-## Author & Licensing
+## Author, Citation & Licensing
+
+**APA 7th Edition:**
+
+```text
+Jose, J. (2026). Score Your Data: Browser-based psychometric scoring and APA 7th edition statistical analysis suite (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25750432
+```
 
 **Joyal Jose** — B.Sc. Psychology (Mahatma Gandhi University) • Graduate Student Member, American Psychological Association (APA)  
 [ORCID: 0009-0006-2179-178X](https://orcid.org/0009-0006-2179-178X) • [LinkedIn](https://www.linkedin.com/in/joyal-josepsy)
