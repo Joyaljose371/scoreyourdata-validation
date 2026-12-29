@@ -1,0 +1,32 @@
+{
+  "title": "Score Your Data — Open Statistical Engine & IBM SPSS Validation Suite (v1.0.0)",
+  "upload_type": "software",
+  "description": "Open-source core computational engine and automated IBM SPSS Statistics cross-validation benchmark suite for Score Your Data (https://scoreyourdata.com). Contains only the pure JavaScript psychometric scoring algorithms, Cronbach's alpha reliability, parametric/non-parametric statistical tests, standardized open-access scale maps, contextual assumption checks, and 14 unit + 16 SPSS benchmark verification tests.",
+  "creators": [
+    {
+      "name": "Jose, Joyal",
+      "orcid": "0009-0006-2179-178X"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "psychometrics",
+    "SPSS validation",
+    "Cronbach's alpha",
+    "reverse scoring",
+    "statistical verification",
+    "behavioral research"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://scoreyourdata.com",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://scoreyourdata.com/methodology?review=1",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}

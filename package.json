@@ -1,0 +1,22 @@
+{
+  "name": "scoreyourdata-validation",
+  "version": "1.0.0",
+  "description": "Open-source psychometric scoring engine, SPSS-aligned statistical test suite, and automated validation benchmarks for Score Your Data.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "validate:spss": "node -e \"import('./src/utils/spssValidation.js').then((m) => console.log(JSON.stringify(m.runSpssValidationSuite(), null, 2)))\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Joyaljose371/scoreyourdata-validation.git"
+  },
+  "author": {
+    "name": "Joyal Jose",
+    "url": "https://orcid.org/0009-0006-2179-178X"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

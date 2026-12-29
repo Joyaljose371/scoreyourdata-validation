@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: "Score Your Data — Open Statistical Engine & IBM SPSS Validation Suite"
+message: "If you cite the Score Your Data statistical algorithms or validation suite, please use the metadata below."
+type: software
+authors:
+  - family-names: "Jose"
+    given-names: "Joyal"
+    orcid: "https://orcid.org/0009-0006-2179-178X"
+    website: "https://www.linkedin.com/in/joyal-josepsy"
+version: "1.0.0"
+date-released: "2026-12-29"
+license: "MIT"
+url: "https://scoreyourdata.com"
+repository-code: "https://github.com/Joyaljose371/scoreyourdata-validation"
+abstract: >-
+  Open-source psychometric questionnaire scoring helpers, Cronbach's alpha
+  reliability, parametric and non-parametric statistical test implementations
+  aligned to publicly documented IBM SPSS Statistics algorithms, and an automated
+  benchmark validation suite with zero runtime dependencies.
+keywords:
+  - psychometrics
+  - Likert scale scoring
+  - reverse scoring
+  - Cronbach alpha
+  - behavioral statistics
+  - SPSS validation
+  - statistical software verification
